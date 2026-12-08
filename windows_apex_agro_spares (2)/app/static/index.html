@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f9">
+  <title>Apex Agro Spares · Warehouse IMS</title>
+  <link rel="stylesheet" href="/styles.css?v=desktop-queue-2">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#picking" aria-label="Apex Agro Spares home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 3 4 10v16l14 7 14-7V10L18 3Zm0 4.2 8.6 4.3L18 15.8 9.4 11.5 18 7.2Zm-10 7.1 8 4v10.1l-8-4V14.3Zm12 14.1V19l8-4v10.1l-8 4Z"/></svg></span>
+        <span class="brand-copy"><strong>Apex Agro Spares</strong><small>4,500 sq. ft. Warehouse IMS</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="picking">Picking &amp; Search</button>
+        <button class="nav-tab" data-tab="history">Order History</button>
+        <button class="nav-tab admin-tab" data-tab="stock-admin" hidden>Stock &amp; Excel</button>
+        <button class="nav-tab admin-tab" data-tab="dealer-admin" hidden>Dealers</button>
+        <button class="nav-tab admin-tab" data-tab="map-editor" hidden>Warehouse Map Editor</button>
+        <button class="nav-tab admin-tab" data-tab="account-admin" hidden>Account Security</button>
+      </nav>
+      <div class="topbar-tools">
+        <span class="role-label" id="role-label">Signed out</span>
+        <button class="role-switch" id="role-switch" type="button">
+          <span class="role-knob"></span><span id="role-switch-text">Sign in</span>
+        </button>
+      </div>
+      <button class="desktop-queue-button" id="queue-open-desktop" type="button" aria-controls="queue-sidebar" aria-expanded="true">
+        <span aria-hidden="true">☰</span><span id="queue-toggle-label-desktop">Hide picking queue</span><span id="desktop-queue-count">0</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="tab-panel active" id="tab-picking" aria-label="Picking and search">
+        <div class="workspace">
+          <aside class="queue-sidebar" id="queue-sidebar" aria-label="Active dealer queue">
+            <div class="section-heading queue-heading">
+              <div><span class="eyebrow">WORK IN PROGRESS</span><h2>Picking queue</h2></div>
+              <span class="count-pill" id="queue-count">0</span>
+              <button class="icon-button queue-close" id="queue-close" aria-label="Close queue">×</button>
+            </div>
+            <p class="muted small-copy">Queued picks are reserved from available stock.</p>
+            <div class="queue-list" id="queue-list"></div>
+            <div class="queue-empty" id="queue-empty">
+              <span class="empty-icon">↗</span><strong>Nothing in the queue</strong>
+              <span>Choose a dealer and start a pick.</span>
+            </div>
+          </aside>
+
+          <section class="stock-column" aria-label="Stock search">
+            <div class="dealer-gate" id="dealer-gate">
+              <div class="gate-icon" aria-hidden="true">01</div>
+              <div class="gate-copy"><strong id="gate-title">Choose a dealer to begin</strong><span id="gate-message">Picking and stock search unlock after you select a dealer.</span></div>
+              <div class="dealer-control">
+                <div class="dealer-picker-wrap">
+                  <input id="dealer-picker" type="search" placeholder="Search dealers…" autocomplete="off" aria-label="Search and select a dealer">
+                  <div class="dealer-options popover" id="dealer-options" hidden></div>
+                </div>
+                <button class="button button-light button-small" id="add-dealer-open" type="button">+ Add New Dealer</button>
+              </div>
+            </div>
+
+            <div class="stock-toolbar">
+              <div class="stock-title"><div><span class="eyebrow">INVENTORY</span><h1>Find a part</h1></div><span class="results-meta" id="results-meta">Select a dealer first</span></div>
+              <div class="search-row">
+                <div class="search-wrap">
+                  <span class="search-icon" aria-hidden="true">⌕</span>
+                  <input id="stock-search" type="search" placeholder="Search part name or number…" autocomplete="off" disabled aria-label="Search inventory">
+                  <div class="suggestions popover" id="suggestions" hidden></div>
+                </div>
+                <button class="button button-photo" id="photo-search-button" type="button" disabled><span aria-hidden="true">▧</span><span>Search by photo</span></button>
+                <button class="button button-light button-camera" id="camera-search-button" type="button" disabled>Use camera</button>
+                <input id="photo-search-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+              </div>
+              <div class="search-feedback" id="search-feedback" aria-live="polite"></div>
+            </div>
+
+            <div class="stock-grid" id="stock-grid"></div>
+            <div class="stock-empty" id="stock-empty" hidden>
+              <span class="empty-icon">⌕</span><strong>No parts found</strong><span>Try a different name, part number, or photo.</span>
+            </div>
+            <nav class="pagination" id="pagination" aria-label="Stock pages"></nav>
+
+            <section class="draft-pick" id="draft-pick" hidden>
+              <div class="draft-heading"><div><span class="eyebrow">UNSAVED PICK</span><strong>Ready for the queue</strong></div><span class="count-pill" id="draft-count">0</span></div>
+              <div id="draft-items" class="draft-items"></div>
+              <label class="field">GST % <input id="draft-gst" type="number" min="0" max="100" step="0.01" value="0"></label>
+              <div class="draft-totals"><div><span>Subtotal</span><strong id="draft-subtotal">₹0.00</strong></div><div><span>GST</span><strong id="draft-gst-value">₹0.00</strong></div><div class="draft-total"><span>Total</span><strong id="draft-total">₹0.00</strong></div></div>
+              <button class="button button-primary draft-submit" id="submit-pick" type="button">Add picked items to queue</button>
+            </section>
+          </section>
+
+          <aside class="inspector" id="inspector" aria-label="Selected part inspector">
+            <div class="inspector-header">
+              <div><span class="eyebrow">PART INSPECTOR</span><h2 id="inspector-title">Select a part</h2></div>
+              <button class="icon-button inspector-close" id="inspector-close" aria-label="Close part inspector">×</button>
+            </div>
+            <div class="inspector-content" id="inspector-content">
+              <div class="inspector-blank"><span class="blank-glyph">▦</span><strong>Part details appear here</strong><span>Choose any stock card to inspect its photos, quantity, and warehouse location.</span></div>
+            </div>
+            <div class="floor-section">
+              <div class="floor-title"><div><span class="eyebrow">LIVE LOCATION</span><strong>Warehouse floor · 4,500 sq. ft.</strong></div><span class="live-dot" title="Live floor plan"></span></div>
+              <div class="floor-map-wrap"><div class="floor-map" id="live-floor-map" aria-label="Interactive warehouse floor map"></div></div>
+              <div class="map-legend"><span><i class="legend-dot selected-dot"></i>Selected part</span><span><i class="legend-dot queued-dot"></i>Queued items</span></div>
+            </div>
+          </aside>
+        </div>
+        <button class="mobile-queue-button" id="queue-open" type="button" aria-controls="queue-sidebar" aria-expanded="false"><span class="queue-button-icon" aria-hidden="true">☰</span><span id="queue-toggle-label">Picking queue</span><span id="mobile-queue-count">0</span></button>
+        <button class="mobile-inspector-scrim" id="inspector-scrim" aria-label="Close part inspector"></button>
+        <div class="drawer-scrim" id="drawer-scrim"></div>
+      </section>
+
+      <section class="tab-panel page-panel" id="tab-history" aria-label="Order history">
+        <div class="page-header"><div><span class="eyebrow">FULFILLED PICKS</span><h1>Order history</h1><p>Completed dealer orders and the items picked from inventory.</p></div><div class="header-actions"><button class="button button-light" id="history-refresh" type="button">↻ Refresh history</button><button class="button button-danger" id="clear-history" type="button" hidden>Clear order history</button></div></div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <section class="tab-panel page-panel" id="tab-stock-admin" aria-label="Stock and Excel administration">
+        <div class="page-header"><div><span class="eyebrow">ADMINISTRATION</span><h1>Stock &amp; Excel</h1><p>Create and update stock items, attach photos, or process a workbook.</p></div><span class="admin-badge">ADMIN ACCESS</span></div>
+        <div class="admin-grid">
+          <section class="admin-card stock-editor-card">
+            <div class="card-heading"><div><span class="eyebrow">INVENTORY RECORD</span><h2 id="stock-form-title">Add stock item</h2></div><button class="button button-quiet button-small" id="stock-form-reset" type="button">Clear form</button></div>
+            <form id="stock-form" class="form-grid">
+              <input id="stock-edit-id" type="hidden">
+              <label class="field full-field">Part name <span>*</span><input id="admin-part-name" required maxlength="200"></label>
+              <label class="field">Part number <span>*</span><input id="admin-part-no" required maxlength="100"></label>
+              <label class="field">Available quantity<input id="admin-quantity" type="number" min="0" step="1" value="0" required></label>
+              <label class="field">Price<input id="admin-price" type="number" min="0" step="0.01" value="0" required></label>
+              <label class="field full-field">Location label<input id="admin-location" placeholder="e.g. WEST-RACKS / Bay 2"></label>
+              <label class="field full-field">Part images<input id="admin-part-images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+              <label class="field full-field">Location images<input id="admin-location-images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+              <div class="full-field form-actions"><button class="button button-primary" type="submit" id="stock-save-button">Save stock item</button><span class="form-message" id="stock-form-message" aria-live="polite"></span></div>
+            </form>
+            <div class="admin-divider"></div>
+            <label class="field">Find an item to edit<input id="admin-stock-search" type="search" placeholder="Search by part name or number"></label>
+            <div id="admin-stock-results" class="admin-stock-results"></div>
+          </section>
+
+          <section class="admin-card excel-card">
+            <div class="card-heading"><div><span class="eyebrow">BULK WORKFLOWS</span><h2>Excel tools</h2></div><span class="excel-mark">XLSX</span></div>
+            <p class="muted">Use the sample workbook columns exactly as provided. Bulk changes are reported row by row.</p>
+            <button class="button button-light template-button" id="download-template" type="button"><span>↓</span> Download sample template</button>
+            <form id="bulk-upload-form" class="bulk-form">
+              <label class="field">Bulk add / update workbook<input name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+              <button class="button button-primary" type="submit">Upload &amp; update stock</button>
+            </form>
+            <form id="bulk-delete-form" class="bulk-form delete-form">
+              <label class="field">Bulk delete workbook<input name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></label>
+              <button class="button button-danger" type="submit">Delete listed parts</button>
+            </form>
+            <div class="bulk-feedback" id="bulk-feedback" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel page-panel" id="tab-dealer-admin" aria-label="Dealer management">
+        <div class="page-header"><div><span class="eyebrow">CUSTOMER RECORDS</span><h1>Dealer management</h1><p>Find and update dealer records. Dealers with order history are protected from deletion.</p></div><span class="admin-badge">ADMIN ACCESS</span></div>
+        <div class="dealer-admin-layout">
+          <section class="admin-card">
+            <div class="card-heading"><div><span class="eyebrow">SAVED DEALERS</span><h2>Find a dealer</h2></div><button class="button button-light button-small" id="dealer-list-refresh" type="button">↻ Refresh</button></div>
+            <label class="field">Search by name, phone, or address<input id="dealer-admin-search" type="search" placeholder="Type to filter dealers"></label>
+            <div class="managed-dealer-list" id="managed-dealer-list"></div>
+          </section>
+          <section class="admin-card">
+            <div class="card-heading"><div><span class="eyebrow">DEALER DETAILS</span><h2 id="dealer-edit-title">Select a dealer</h2></div><button class="button button-quiet button-small" id="dealer-edit-clear" type="button">Clear</button></div>
+            <form id="dealer-edit-form" class="form-grid">
+              <input id="dealer-edit-id" type="hidden">
+              <label class="field full-field">Dealer name <span>*</span><input id="dealer-edit-name" required maxlength="160"></label>
+              <label class="field full-field">Phone number<input id="dealer-edit-phone" maxlength="60"></label>
+              <label class="field full-field">Address<textarea id="dealer-edit-address" rows="3" maxlength="400"></textarea></label>
+              <div class="full-field dealer-edit-actions"><button class="button button-primary" type="submit">Save dealer</button><button class="button button-danger" id="dealer-delete" type="button" disabled>Delete dealer</button><span class="form-message" id="dealer-edit-message" aria-live="polite"></span></div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel page-panel" id="tab-map-editor" aria-label="Warehouse map editor">
+        <div class="page-header"><div><span class="eyebrow">LAYOUT DESIGN</span><h1>Warehouse map editor</h1><p>Move and resize floor partitions. Positions use percentages of the full warehouse floor.</p></div><span class="admin-badge">ADMIN ACCESS</span></div>
+        <div class="editor-layout">
+          <section class="admin-card map-editor-card">
+            <div class="card-heading"><div><span class="eyebrow">FLOOR PLAN</span><h2>4,500 sq. ft. canvas</h2></div><button class="button button-light button-small" id="zone-add" type="button">+ Add partition</button></div>
+            <div class="floor-map-wrap editor-map-wrap"><div class="floor-map editor-floor-map" id="editor-floor-map" aria-label="Select a warehouse zone to edit"></div></div>
+            <div class="map-legend editor-legend"><span>Click a partition to edit it</span><span>Canvas: 100% × 100%</span></div>
+          </section>
+          <section class="admin-card zone-editor-card">
+            <div class="card-heading"><div><span class="eyebrow">PARTITION DETAILS</span><h2 id="zone-form-title">Select a partition</h2></div></div>
+            <form id="zone-form" class="form-grid">
+              <input id="zone-edit-id" type="hidden">
+              <label class="field">Zone code<input id="zone-code" required maxlength="60" placeholder="EAST-CRATES"></label>
+              <label class="field">Region<select id="zone-region" required><option value="NORTH">North</option><option value="SOUTH">South</option><option value="EAST">East</option><option value="WEST">West</option><option value="CENTRAL">Central</option><option value="CABIN">Cabin</option></select></label>
+              <label class="field full-field">Location label<input id="zone-label" required maxlength="120" placeholder="East wall · wooden crates"></label>
+              <label class="field">Left position (%)<input id="zone-x" type="number" min="0" max="100" step="0.5" required></label>
+              <label class="field">Top position (%)<input id="zone-y" type="number" min="0" max="100" step="0.5" required></label>
+              <label class="field">Width (%)<input id="zone-w" type="number" min="1" max="100" step="0.5" required></label>
+              <label class="field">Height (%)<input id="zone-h" type="number" min="1" max="100" step="0.5" required></label>
+              <label class="field full-field color-field">Partition color<input id="zone-color" type="color" value="#bfdbfe"></label>
+              <div class="full-field zone-actions"><button class="button button-primary" id="zone-save" type="submit">Save layout</button><button class="button button-danger" id="zone-delete" type="button" hidden>Remove partition</button><span class="form-message" id="zone-message" aria-live="polite"></span></div>
+            </form>
+            <div class="zone-list-wrap"><span class="eyebrow">ALL PARTITIONS</span><div id="zone-list" class="zone-list"></div></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel page-panel" id="tab-account-admin" aria-label="Account security">
+        <div class="page-header"><div><span class="eyebrow">ACCESS CONTROL</span><h1>Account security</h1><p>Manage administrator and picker mail IDs. Password changes require a one-time code sent by email.</p></div><span class="admin-badge">ADMIN ACCESS</span></div>
+        <div class="admin-card account-security-card">
+          <div class="card-heading"><div><span class="eyebrow">SAVED MAIL IDS</span><h2>Account emails</h2></div><button class="button button-light button-small" id="account-status-refresh" type="button">↻ Refresh</button></div>
+          <p class="muted">Email addresses are saved only after OTP verification. Passwords are stored as salted hashes. SMTP delivery is configured on the server.</p>
+          <div id="account-list" class="account-list"></div>
+          <div class="smtp-note" id="smtp-note">Configure SMTP in the project .env file to deliver codes. Run python3 run.py --test-smtp to check delivery.</div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="modal auth-modal" id="auth-modal">
+      <div class="auth-view" id="auth-login-view">
+        <div class="modal-heading"><div><span class="eyebrow">SECURE ACCESS</span><h2>Sign in to Apex</h2></div><button class="icon-button auth-close" type="button" aria-label="Close sign in">×</button></div>
+        <form id="auth-login-form" class="auth-form">
+          <label class="field">Account type<select id="auth-login-role"><option value="user">User · Picker</option><option value="admin">Administrator</option></select></label>
+          <label class="field">Verified email<input id="auth-login-email" type="email" autocomplete="username" required></label>
+          <label class="field">Password<input id="auth-login-password" type="password" autocomplete="current-password" required></label>
+          <p class="form-message" id="auth-login-message" aria-live="polite"></p>
+          <button class="button button-primary" type="submit">Sign in</button>
+        </form>
+        <div class="auth-footer"><div class="auth-recovery-links"><button class="text-button" id="auth-forgot-open" type="button">Forgot password?</button><button class="text-button" id="auth-setup-open" type="button">Set up account</button></div><button class="button button-light" id="auth-logout" type="button" hidden>Sign out</button></div>
+      </div>
+      <div class="auth-view" id="auth-setup-view" hidden>
+        <div class="modal-heading"><div><span class="eyebrow">EMAIL VERIFICATION</span><h2>Reset password or set up account</h2></div><button class="icon-button auth-close" type="button" aria-label="Close account setup">×</button></div>
+        <form id="auth-setup-form" class="auth-form">
+          <label class="field">Account type<select id="auth-setup-role"><option value="admin">Administrator</option><option value="user">User · Picker</option></select></label>
+          <label class="field">Email ID<input id="auth-setup-email" type="email" autocomplete="email" required></label>
+          <div class="otp-row"><label class="field">6-digit email code<input id="auth-setup-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button class="button button-light" id="auth-send-otp" type="button">Send OTP</button></div>
+          <label class="field">New password <small>At least 8 characters</small><input id="auth-setup-password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+          <label class="field">Confirm password<input id="auth-setup-confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+          <p class="form-message" id="auth-setup-message" aria-live="polite"></p>
+          <button class="button button-primary" type="submit">Verify email &amp; save password</button>
+        </form>
+        <button class="text-button auth-back" id="auth-back" type="button">← Back to sign in</button>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="dealer-modal">
+      <form id="dealer-form" method="dialog">
+        <div class="modal-heading"><div><span class="eyebrow">NEW ACCOUNT</span><h2>Add a dealer</h2></div><button class="icon-button" id="dealer-modal-close" type="button" aria-label="Close dialog">×</button></div>
+        <label class="field">Dealer name <span>*</span><input id="new-dealer-name" required maxlength="160"></label>
+        <label class="field">Phone number<input id="new-dealer-phone" maxlength="60"></label>
+        <label class="field">Address<textarea id="new-dealer-address" rows="3" maxlength="400"></textarea></label>
+        <p class="form-message" id="dealer-form-message" aria-live="polite"></p>
+        <div class="modal-actions"><button class="button button-light" id="dealer-modal-cancel" type="button">Cancel</button><button class="button button-primary" type="submit">Create dealer &amp; select</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal camera-modal" id="camera-modal">
+      <div class="modal-heading"><div><span class="eyebrow">PHOTO SEARCH</span><h2>Capture a part photo</h2></div><button class="icon-button" id="camera-close" type="button" aria-label="Close camera">×</button></div>
+      <video id="camera-preview" autoplay playsinline muted></video>
+      <p class="form-message" id="camera-message" aria-live="polite">Allow camera access when your browser asks.</p>
+      <div class="modal-actions"><button class="button button-light" id="camera-file-fallback" type="button">Choose an image</button><button class="button button-primary" id="camera-capture" type="button" disabled>Take photo &amp; search</button></div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <section id="print-sheet" aria-label="Printable pick slip" hidden></section>
+  </div>
+  <script src="/app.js?v=desktop-queue-2" defer></script>
+</body>
+</html>
