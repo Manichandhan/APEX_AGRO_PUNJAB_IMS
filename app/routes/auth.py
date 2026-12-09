@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta, timezone
 import ipaddress
+import hmac
+import os
 import secrets
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response, status
@@ -32,6 +34,21 @@ def _is_loopback(request: Request) -> bool:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+def _authorize_initial_setup(request: Request, setup_key: str) -> None:
+    """Require a deployment secret for first-account setup over the network."""
+    if _is_loopback(request):
+        return
+    expected = os.getenv("APEX_INITIAL_SETUP_KEY", "")
+    if not expected or not setup_key or not hmac.compare_digest(setup_key, expected):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Initial account setup is available only on this computer unless the "
+                "deployment owner configures its setup key."
+            ),
+        )
 
 
 @router.get("/status")
@@ -68,8 +85,8 @@ def request_otp(
             queries.GET_LATEST_AUTH_OTP, (payload.role, payload.email)
         ).fetchone()
 
-    if account is None and not _is_loopback(request):
-        raise HTTPException(status_code=403, detail="Initial account setup is available only on this computer")
+    if account is None:
+        _authorize_initial_setup(request, payload.setup_key)
     if account is not None and account["email"].casefold() != payload.email.casefold():
         if actor is None or (actor["role"] != payload.role and actor["role"] != "admin"):
             raise HTTPException(
@@ -114,12 +131,16 @@ def request_otp(
 @router.post("/verify-otp")
 def verify_account_otp(
     payload: AuthOtpVerify,
+    request: Request,
     authorization: str | None = Header(default=None),
 ):
     actor = get_current_actor(authorization)
     now = datetime.now(timezone.utc)
     otp_error: tuple[int, str] | None = None
     with get_db() as connection:
+        account = connection.execute(queries.GET_AUTH_ACCOUNT, (payload.role,)).fetchone()
+        if account is None:
+            _authorize_initial_setup(request, payload.setup_key)
         otp_row = connection.execute(
             queries.GET_LATEST_AUTH_OTP, (payload.role, payload.email)
         ).fetchone()

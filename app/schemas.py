@@ -143,6 +143,7 @@ EmailAddress = Annotated[
 class AuthOtpRequest(StrictModel):
     role: AuthRole
     email: EmailAddress
+    setup_key: str = Field(default="", max_length=256)
 
 
 class AuthOtpVerify(StrictModel):
@@ -150,6 +151,7 @@ class AuthOtpVerify(StrictModel):
     email: EmailAddress
     otp: str = Field(pattern=r"^\d{6}$")
     new_password: str = Field(min_length=8, max_length=256)
+    setup_key: str = Field(default="", max_length=256)
 
 
 class AuthLogin(StrictModel):

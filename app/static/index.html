@@ -232,6 +232,7 @@
         <form id="auth-setup-form" class="auth-form">
           <label class="field">Account type<select id="auth-setup-role"><option value="admin">Administrator</option><option value="user">User · Picker</option></select></label>
           <label class="field">Email ID<input id="auth-setup-email" type="email" autocomplete="email" required></label>
+          <label class="field">Initial setup key <small>Required only for first setup on the hosted app</small><input id="auth-setup-key" type="password" autocomplete="off" maxlength="256"></label>
           <div class="otp-row"><label class="field">6-digit email code<input id="auth-setup-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button class="button button-light" id="auth-send-otp" type="button">Send OTP</button></div>
           <label class="field">New password <small>At least 8 characters</small><input id="auth-setup-password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
           <label class="field">Confirm password<input id="auth-setup-confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
