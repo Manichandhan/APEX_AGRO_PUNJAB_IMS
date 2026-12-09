@@ -12,3 +12,5 @@ services:
     envVars:
       - key: APEX_DATA_DIR
         value: /var/data
+      - key: APEX_INITIAL_SETUP_KEY
+        generateValue: true
