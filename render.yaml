@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: apex-agro
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    disk:
+      name: apex-agro-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APEX_DATA_DIR
+        value: /var/data
