@@ -203,6 +203,7 @@
   function openPasswordSetup(role = state.role, email = state.email) {
     $("#auth-setup-role").value = role;
     $("#auth-setup-email").value = email || "";
+    $("#auth-setup-key").value = "";
     $("#auth-setup-otp").value = "";
     $("#auth-setup-password").value = "";
     $("#auth-setup-confirm").value = "";
@@ -225,6 +226,7 @@
   async function sendSetupOtp() {
     const role = $("#auth-setup-role").value;
     const email = $("#auth-setup-email").value.trim();
+    const setup_key = $("#auth-setup-key").value;
     if (!email) {
       setMessage($("#auth-setup-message"), "Enter an email address first.", "error");
       return;
@@ -234,7 +236,7 @@
     button.textContent = "Sending…";
     try {
       const result = await request("/auth/request-otp", {
-        method: "POST", body: JSON.stringify({ role, email }),
+        method: "POST", body: JSON.stringify({ role, email, setup_key }),
       });
       setMessage($("#auth-setup-message"), result.message || "Verification code sent. Check your email.", "success");
     } catch (error) {
@@ -260,6 +262,7 @@
           email: $("#auth-setup-email").value.trim(),
           otp: $("#auth-setup-otp").value.trim(),
           new_password: $("#auth-setup-password").value,
+          setup_key: $("#auth-setup-key").value,
         }),
       });
       setSession(result);
@@ -267,6 +270,7 @@
       $("#auth-modal").close();
       $("#auth-setup-password").value = "";
       $("#auth-setup-confirm").value = "";
+      $("#auth-setup-key").value = "";
       if (!state.token) throw new Error("Account was saved, but no active session was returned. Sign in to continue.");
       await loadSignedInData();
       toast("Email verified and password saved.");
