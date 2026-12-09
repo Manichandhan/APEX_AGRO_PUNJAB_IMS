@@ -56,9 +56,15 @@ for _name in (
         os.environ[_name] = _clean_env_value(os.environ[_name])
 
 STATIC_DIR = BASE_DIR / "app" / "static"
-DATA_DIR = BASE_DIR / "data"
+# APEX_DATA_DIR can point at a persistent mounted disk (for example Render's
+# /var/data). Vercel only has ephemeral writable storage, so retain /tmp there.
+RUNTIME_DIR = Path(
+    os.getenv("APEX_DATA_DIR")
+    or ("/tmp/apex-agro" if os.getenv("VERCEL") else str(BASE_DIR))
+)
+DATA_DIR = RUNTIME_DIR / "data"
 CACHE_DIR = DATA_DIR / "cache_dir"
-UPLOADS_DIR = BASE_DIR / "uploads"
+UPLOADS_DIR = RUNTIME_DIR / "uploads"
 PARTS_UPLOAD_DIR = UPLOADS_DIR / "parts"
 LOCATIONS_UPLOAD_DIR = UPLOADS_DIR / "locations"
 DB_PATH = DATA_DIR / "apex_agro_spares.sqlite3"
