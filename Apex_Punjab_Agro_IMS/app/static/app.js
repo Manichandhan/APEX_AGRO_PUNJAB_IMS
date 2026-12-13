@@ -888,13 +888,32 @@
   async function saveStock(event) {
     event.preventDefault();
     const id = $("#stock-edit-id").value;
+    const partName = $("#admin-part-name").value.trim();
+    const partNo = $("#admin-part-no").value.trim();
+    const quantity = Number($("#admin-quantity").value);
+    const withGst = Number($("#admin-price-with-gst").value);
+    const withoutGst = Number($("#admin-price-without-gst").value);
+
+    if (!partName || !partNo) {
+      setMessage($("#stock-form-message"), "Part name and part number are required.", "error");
+      return;
+    }
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      setMessage($("#stock-form-message"), "Available quantity must be a non-negative whole number.", "error");
+      return;
+    }
+    if (![withGst, withoutGst].every((value) => Number.isFinite(value) && value >= 0)) {
+      setMessage($("#stock-form-message"), "Prices must be non-negative numbers.", "error");
+      return;
+    }
+
     const payload = {
-      part_name: $("#admin-part-name").value.trim(),
-      part_no: $("#admin-part-no").value.trim(),
-      stock_quantity: Number($("#admin-quantity").value),
-      price: Number($("#admin-price-with-gst").value),
-      with_gst_price: Number($("#admin-price-with-gst").value),
-      without_gst_price: Number($("#admin-price-without-gst").value),
+      part_name: partName,
+      part_no: partNo,
+      stock_quantity: quantity,
+      price: withGst,
+      with_gst_price: withGst,
+      without_gst_price: withoutGst,
       location_name: $("#admin-location").value.trim() || null,
     };
     try {

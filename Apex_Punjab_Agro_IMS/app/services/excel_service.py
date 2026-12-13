@@ -7,6 +7,7 @@ from typing import Any, BinaryIO
 from openpyxl import Workbook, load_workbook
 
 from app import queries
+from app.services import pricing_service
 
 
 TEMPLATE_HEADERS = (
@@ -86,7 +87,7 @@ def bulk_upsert(file_obj: BinaryIO, connection) -> dict[str, Any]:
                 if not quantity.is_integer() or quantity < 0:
                     raise ValueError("stock_quantity must be a non-negative integer")
                 location_name = str(location_value).strip() if location_value is not None else None
-                gst_percent = ((with_gst_price - without_gst_price) / without_gst_price * 100) if without_gst_price else 0
+                gst_percent = pricing_service.calculate_gst_percent(with_gst_price, without_gst_price)
                 connection.execute(
                     queries.UPSERT_STOCK_BY_PART_NO,
                     (part_name, part_no, int(quantity), with_gst_price, with_gst_price,

@@ -152,6 +152,16 @@ def init_db() -> None:
             if column not in columns:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
         connection.execute("UPDATE stock_items SET with_gst_price = price WHERE with_gst_price = 0 AND price > 0")
+        connection.execute(
+            """
+            UPDATE stock_items
+            SET price_gst_percent = CASE
+                WHEN without_gst_price > 0
+                THEN ROUND(((with_gst_price - without_gst_price) / without_gst_price) * 100, 2)
+                ELSE 0
+            END
+            """
+        )
         seeded = connection.execute(queries.GET_ZONE_SEED_MARKER).fetchone()
         if seeded is None:
             connection.executemany(queries.INSERT_ZONE_IF_MISSING, DEFAULT_WAREHOUSE_ZONES)
