@@ -152,6 +152,7 @@ def init_db() -> None:
             if column not in columns:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
         connection.execute("UPDATE stock_items SET with_gst_price = price WHERE with_gst_price = 0 AND price > 0")
+        connection.execute("UPDATE stock_items SET without_gst_price = with_gst_price WHERE without_gst_price = 0 AND with_gst_price > 0")
         connection.execute(
             """
             UPDATE stock_items

@@ -20,9 +20,21 @@ class StockCreate(StrictModel):
     price: float = Field(default=0, ge=0)
     with_gst_price: float = Field(default=0, ge=0)
     without_gst_price: float = Field(default=0, ge=0)
+    price_gst_percent: float = Field(default=0, ge=0, le=100)
     location_name: str | None = None
     part_images: list[str] = Field(default_factory=list)
     location_images: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def normalize_prices(self):
+        if self.with_gst_price <= 0 and self.price > 0:
+            object.__setattr__(self, "with_gst_price", self.price)
+        if self.without_gst_price <= 0:
+            object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        if self.price_gst_percent <= 0:
+            calculated = ((self.with_gst_price - self.without_gst_price) / self.without_gst_price * 100) if self.without_gst_price > 0 else 0
+            object.__setattr__(self, "price_gst_percent", round(calculated, 2))
+        return self
 
 
 class StockUpdate(StrictModel):
@@ -33,6 +45,18 @@ class StockUpdate(StrictModel):
     price: float = Field(default=0, ge=0)
     with_gst_price: float = Field(default=0, ge=0)
     without_gst_price: float = Field(default=0, ge=0)
+    price_gst_percent: float = Field(default=0, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def normalize_prices(self):
+        if self.with_gst_price <= 0 and self.price > 0:
+            object.__setattr__(self, "with_gst_price", self.price)
+        if self.without_gst_price <= 0:
+            object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        if self.price_gst_percent <= 0:
+            calculated = ((self.with_gst_price - self.without_gst_price) / self.without_gst_price * 100) if self.without_gst_price > 0 else 0
+            object.__setattr__(self, "price_gst_percent", round(calculated, 2))
+        return self
 
 
 class StockResponse(StrictModel):

@@ -914,6 +914,7 @@
       price: withGst,
       with_gst_price: withGst,
       without_gst_price: withoutGst,
+      price_gst_percent: Number($("#admin-price-gst-percent").value) || 0,
       location_name: $("#admin-location").value.trim() || null,
     };
     try {
