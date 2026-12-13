@@ -9,7 +9,14 @@ from openpyxl import Workbook, load_workbook
 from app import queries
 
 
-TEMPLATE_HEADERS = ("part_name", "part_no", "stock_quantity", "price", "location_name")
+TEMPLATE_HEADERS = (
+    "part_name",
+    "part_no",
+    "stock_quantity",
+    "with_gst_price",
+    "without_gst_price",
+    "location_name",
+)
 
 
 def generate_template() -> bytes:
@@ -64,10 +71,13 @@ def bulk_upsert(file_obj: BinaryIO, connection) -> dict[str, Any]:
                 part_no = str(row[columns["part_no"]] or "").strip()
                 quantity_value = row[columns["stock_quantity"]]
                 location_value = row[columns["location_name"]]
-                price_value = row[columns["price"]] if "price" in columns else 0
-                price = float(price_value or 0)
-                if price < 0:
-                    raise ValueError("price must be a non-negative number")
+                # Keep accepting older workbooks with one `price` column.
+                with_gst_value = row[columns["with_gst_price"]] if "with_gst_price" in columns else row[columns["price"]] if "price" in columns else 0
+                without_gst_value = row[columns["without_gst_price"]] if "without_gst_price" in columns else with_gst_value
+                with_gst_price = float(with_gst_value or 0)
+                without_gst_price = float(without_gst_value or 0)
+                if with_gst_price < 0 or without_gst_price < 0:
+                    raise ValueError("prices must be non-negative numbers")
                 if not part_name or not part_no:
                     raise ValueError("part_name and part_no are required")
                 if quantity_value is None or isinstance(quantity_value, bool):
@@ -76,9 +86,11 @@ def bulk_upsert(file_obj: BinaryIO, connection) -> dict[str, Any]:
                 if not quantity.is_integer() or quantity < 0:
                     raise ValueError("stock_quantity must be a non-negative integer")
                 location_name = str(location_value).strip() if location_value is not None else None
+                gst_percent = ((with_gst_price - without_gst_price) / without_gst_price * 100) if without_gst_price else 0
                 connection.execute(
                     queries.UPSERT_STOCK_BY_PART_NO,
-                    (part_name, part_no, int(quantity), price, location_name),
+                    (part_name, part_no, int(quantity), with_gst_price, with_gst_price,
+                     without_gst_price, gst_percent, location_name),
                 )
                 success_count += 1
                 results.append({"row": row_number, "part_no": part_no, "status": "success"})

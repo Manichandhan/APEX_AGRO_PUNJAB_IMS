@@ -43,12 +43,15 @@ UPDATE_STOCK_IMAGES = """
 DELETE_STOCK_BY_ID = "DELETE FROM stock_items WHERE s_no = ?"
 DELETE_STOCK_BY_PART_NO = "DELETE FROM stock_items WHERE part_no = ?"
 UPSERT_STOCK_BY_PART_NO = """
-    INSERT INTO stock_items (part_name, part_no, stock_quantity, price, location_name)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO stock_items (part_name, part_no, stock_quantity, price, with_gst_price, without_gst_price, price_gst_percent, location_name)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(part_no) DO UPDATE SET
         part_name = excluded.part_name,
         stock_quantity = excluded.stock_quantity,
         price = excluded.price,
+        with_gst_price = excluded.with_gst_price,
+        without_gst_price = excluded.without_gst_price,
+        price_gst_percent = excluded.price_gst_percent,
         location_name = excluded.location_name,
         updated_at = CURRENT_TIMESTAMP
 """
