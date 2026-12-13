@@ -35,6 +35,18 @@ class PricingServiceTests(unittest.TestCase):
         })
         self.assertEqual(payload.price_gst_percent, 18)
 
+    def test_common_gst_rates_are_supported(self):
+        for rate in (5, 18, 28):
+            payload = StockCreate.model_validate({
+                "part_name": "Test",
+                "part_no": f"TEST-{rate}",
+                "stock_quantity": 1,
+                "price_gst_percent": rate,
+                "with_gst_price": 105 if rate == 5 else 118 if rate == 18 else 128,
+                "without_gst_price": 100,
+            })
+            self.assertEqual(payload.price_gst_percent, rate)
+
 
 if __name__ == "__main__":
     unittest.main()

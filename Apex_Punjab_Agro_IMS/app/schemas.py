@@ -29,8 +29,15 @@ class StockCreate(StrictModel):
     def normalize_prices(self):
         if self.with_gst_price <= 0 and self.price > 0:
             object.__setattr__(self, "with_gst_price", self.price)
-        if self.without_gst_price <= 0:
-            object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        if self.without_gst_price <= 0 and self.with_gst_price > 0:
+            if self.price_gst_percent > 0:
+                base_price = self.with_gst_price / (1 + self.price_gst_percent / 100)
+                object.__setattr__(self, "without_gst_price", round(base_price, 2))
+            else:
+                object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        elif self.without_gst_price > 0 and self.with_gst_price <= 0 and self.price_gst_percent > 0:
+            with_gst_price = self.without_gst_price * (1 + self.price_gst_percent / 100)
+            object.__setattr__(self, "with_gst_price", round(with_gst_price, 2))
         if self.price_gst_percent <= 0:
             calculated = ((self.with_gst_price - self.without_gst_price) / self.without_gst_price * 100) if self.without_gst_price > 0 else 0
             object.__setattr__(self, "price_gst_percent", round(calculated, 2))
@@ -51,8 +58,15 @@ class StockUpdate(StrictModel):
     def normalize_prices(self):
         if self.with_gst_price <= 0 and self.price > 0:
             object.__setattr__(self, "with_gst_price", self.price)
-        if self.without_gst_price <= 0:
-            object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        if self.without_gst_price <= 0 and self.with_gst_price > 0:
+            if self.price_gst_percent > 0:
+                base_price = self.with_gst_price / (1 + self.price_gst_percent / 100)
+                object.__setattr__(self, "without_gst_price", round(base_price, 2))
+            else:
+                object.__setattr__(self, "without_gst_price", self.with_gst_price)
+        elif self.without_gst_price > 0 and self.with_gst_price <= 0 and self.price_gst_percent > 0:
+            with_gst_price = self.without_gst_price * (1 + self.price_gst_percent / 100)
+            object.__setattr__(self, "with_gst_price", round(with_gst_price, 2))
         if self.price_gst_percent <= 0:
             calculated = ((self.with_gst_price - self.without_gst_price) / self.without_gst_price * 100) if self.without_gst_price > 0 else 0
             object.__setattr__(self, "price_gst_percent", round(calculated, 2))
