@@ -18,6 +18,8 @@ class StockCreate(StrictModel):
     part_no: NonEmptyString
     stock_quantity: int = Field(default=0, ge=0)
     price: float = Field(default=0, ge=0)
+    with_gst_price: float = Field(default=0, ge=0)
+    without_gst_price: float = Field(default=0, ge=0)
     location_name: str | None = None
     part_images: list[str] = Field(default_factory=list)
     location_images: list[str] = Field(default_factory=list)
@@ -29,6 +31,8 @@ class StockUpdate(StrictModel):
     location_name: str | None = None
     stock_quantity: int = Field(ge=0)
     price: float = Field(default=0, ge=0)
+    with_gst_price: float = Field(default=0, ge=0)
+    without_gst_price: float = Field(default=0, ge=0)
 
 
 class StockResponse(StrictModel):
@@ -37,6 +41,9 @@ class StockResponse(StrictModel):
     part_no: str
     stock_quantity: int
     price: float = 0
+    with_gst_price: float = 0
+    without_gst_price: float = 0
+    price_gst_percent: float = 0
     part_images: list[str] = Field(default_factory=list)
     location_name: str | None = None
     location_images: list[str] = Field(default_factory=list)

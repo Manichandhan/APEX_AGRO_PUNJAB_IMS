@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS stock_items (
     part_no TEXT UNIQUE NOT NULL,
     stock_quantity INTEGER DEFAULT 0,
     price REAL NOT NULL DEFAULT 0,
+    with_gst_price REAL NOT NULL DEFAULT 0,
+    without_gst_price REAL NOT NULL DEFAULT 0,
+    price_gst_percent REAL NOT NULL DEFAULT 0,
     part_images TEXT DEFAULT '[]',
     location_name TEXT,
     location_images TEXT DEFAULT '[]',
@@ -144,10 +147,11 @@ def init_db() -> None:
 
     with get_db() as connection:
         connection.executescript(SCHEMA_SQL)
-        for table, column, definition in (("stock_items", "price", "REAL NOT NULL DEFAULT 0"), ("dealer_orders", "gst_percent", "REAL NOT NULL DEFAULT 0"), ("dealer_order_items", "unit_price", "REAL NOT NULL DEFAULT 0")):
+        for table, column, definition in (("stock_items", "price", "REAL NOT NULL DEFAULT 0"), ("stock_items", "with_gst_price", "REAL NOT NULL DEFAULT 0"), ("stock_items", "without_gst_price", "REAL NOT NULL DEFAULT 0"), ("stock_items", "price_gst_percent", "REAL NOT NULL DEFAULT 0"), ("dealer_orders", "gst_percent", "REAL NOT NULL DEFAULT 0"), ("dealer_order_items", "unit_price", "REAL NOT NULL DEFAULT 0")):
             columns = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}
             if column not in columns:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        connection.execute("UPDATE stock_items SET with_gst_price = price WHERE with_gst_price = 0 AND price > 0")
         seeded = connection.execute(queries.GET_ZONE_SEED_MARKER).fetchone()
         if seeded is None:
             connection.executemany(queries.INSERT_ZONE_IF_MISSING, DEFAULT_WAREHOUSE_ZONES)

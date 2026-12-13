@@ -139,6 +139,22 @@ def complete_order(order_id: int):
     return {"order_id": updated["order_id"], "status": updated["status"]}
 
 
+@router.post("/orders/{order_id}/cancel", dependencies=[Depends(require_user)])
+def cancel_order(order_id: int):
+    with get_db() as connection:
+        order = connection.execute(queries.GET_ORDER_STATUS, (order_id,)).fetchone()
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        if order["status"] != "QUEUED":
+            raise HTTPException(status_code=409, detail="Only queued orders can be cancelled")
+        items = connection.execute(queries.GET_ORDER_ITEMS_FOR_CANCEL, (order_id,)).fetchall()
+        for item in items:
+            connection.execute(queries.RESTORE_STOCK, (item["quantity"], item["stock_s_no"]))
+        connection.execute(queries.CANCEL_QUEUED_ORDER, (order_id,))
+    app_cache.invalidate_stock_cache()
+    return {"order_id": order_id, "status": "CANCELLED"}
+
+
 @router.get("/orders", dependencies=[Depends(require_user)])
 def list_orders():
     with get_db() as connection:

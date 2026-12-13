@@ -603,7 +603,7 @@
           <span class="queue-card-copy"><strong>${escapeHtml(dealerName)}</strong><small>Pick #${order.order_id} · ${escapeHtml(formatDate(order.order_date))}</small></span>
           <span class="queue-items-count">${itemCount}</span>
         </button>
-        ${selected ? `<div class="queue-expanded"><ul>${order.items.map((item) => `<li><span class="queue-item-copy"><strong>${escapeHtml(item.part_name)}</strong><small>Part no. ${escapeHtml(item.part_no || "—")} · ${escapeHtml(item.location_name || "Location pending")}</small></span><span>× ${item.quantity} · ₹${(Number(item.unit_price)||0).toFixed(2)}</span></li>`).join("")}</ul><p>Subtotal ₹${orderSubtotal(order).toFixed(2)} · GST ${Number(order.gst_percent)||0}% · Total ₹${orderTotal(order).toFixed(2)}</p><button class="button button-light button-small queue-print" type="button" data-print-order="${order.order_id}">Save PDF / Print</button><button class="queue-complete" type="button" data-complete-order="${order.order_id}">Mark order completed</button></div>` : ""}
+        ${selected ? `<div class="queue-expanded"><ul>${order.items.map((item) => `<li><span class="queue-item-copy"><strong>${escapeHtml(item.part_name)}</strong><small>Part no. ${escapeHtml(item.part_no || "—")} · ${escapeHtml(item.location_name || "Location pending")}</small></span><span>× ${item.quantity} · ₹${(Number(item.unit_price)||0).toFixed(2)}</span></li>`).join("")}</ul><p>Subtotal ₹${orderSubtotal(order).toFixed(2)} · GST ${Number(order.gst_percent)||0}% · Total ₹${orderTotal(order).toFixed(2)}</p><button class="button button-light button-small queue-print" type="button" data-print-order="${order.order_id}">Save PDF / Print</button><button class="queue-complete" type="button" data-complete-order="${order.order_id}">Mark order completed</button><button class="button button-danger button-small" type="button" data-cancel-order="${order.order_id}">Cancel order and restore stock</button></div>` : ""}
       </article>`;
     }).join("");
     const active = queued.find((order) => order.order_id === state.activeOrderId);
@@ -641,6 +641,21 @@
       await loadOrders();
       toast(`Order #${orderId} moved to history.`);
     } catch (error) { toast(error.message, true); }
+  }
+
+  async function cancelOrder(orderId) {
+    try {
+      await request(`/orders/${orderId}/cancel`, { method: "POST" });
+      state.activeOrderId = null;
+      await Promise.all([loadOrders(), loadStock(1, state.searchQuery)]);
+      toast(`Order #${orderId} cancelled and stock restored.`);
+    } catch (error) { toast(error.message, true); }
+  }
+
+  function updateStockGstPercent() {
+    const base = Number($("#admin-price-without-gst").value) || 0;
+    const total = Number($("#admin-price-with-gst").value) || 0;
+    $("#admin-price-gst-percent").value = base ? (((total - base) / base) * 100).toFixed(2) : "0.00";
   }
 
   async function openCamera() {
@@ -850,7 +865,9 @@
     $("#admin-part-name").value = item?.part_name ?? "";
     $("#admin-part-no").value = item?.part_no ?? "";
     $("#admin-quantity").value = item?.stock_quantity ?? 0;
-    $("#admin-price").value = item?.price ?? 0;
+    $("#admin-price-with-gst").value = item?.with_gst_price ?? item?.price ?? 0;
+    $("#admin-price-without-gst").value = item?.without_gst_price ?? 0;
+    updateStockGstPercent();
     $("#admin-location").value = item?.location_name ?? "";
     $("#admin-part-images").value = "";
     $("#admin-location-images").value = "";
@@ -875,7 +892,9 @@
       part_name: $("#admin-part-name").value.trim(),
       part_no: $("#admin-part-no").value.trim(),
       stock_quantity: Number($("#admin-quantity").value),
-      price: Number($("#admin-price").value),
+      price: Number($("#admin-price-with-gst").value),
+      with_gst_price: Number($("#admin-price-with-gst").value),
+      without_gst_price: Number($("#admin-price-without-gst").value),
       location_name: $("#admin-location").value.trim() || null,
     };
     try {
@@ -1168,6 +1187,8 @@
       if (print) { printOrder(Number(print.dataset.printOrder)); return; }
       const complete = event.target.closest("[data-complete-order]");
       if (complete) { completeOrder(Number(complete.dataset.completeOrder)); return; }
+      const cancel = event.target.closest("[data-cancel-order]");
+      if (cancel) { cancelOrder(Number(cancel.dataset.cancelOrder)); return; }
       const card = event.target.closest("[data-queue-order]");
       if (card) {
         const id = Number(card.dataset.queueOrder);
@@ -1196,6 +1217,8 @@
     $("#clear-history").addEventListener("click", clearOrderHistory);
 
     $("#stock-form").addEventListener("submit", saveStock);
+    $("#admin-price-without-gst").addEventListener("input", updateStockGstPercent);
+    $("#admin-price-with-gst").addEventListener("input", updateStockGstPercent);
     $("#stock-form-reset").addEventListener("click", () => populateStockForm(null));
     $("#admin-stock-search").addEventListener("input", () => {
       window.clearTimeout(adminSearchTimer);

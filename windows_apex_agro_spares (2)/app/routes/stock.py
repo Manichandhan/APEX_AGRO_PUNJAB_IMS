@@ -164,7 +164,10 @@ def create_stock_item(payload: StockCreate):
                     payload.part_name,
                     payload.part_no,
                     payload.stock_quantity,
-                    payload.price,
+                    payload.with_gst_price,
+                    payload.with_gst_price,
+                    payload.without_gst_price,
+                    ((payload.with_gst_price - payload.without_gst_price) / payload.without_gst_price * 100 if payload.without_gst_price else 0),
                     json.dumps(payload.part_images),
                     payload.location_name,
                     json.dumps(payload.location_images),
@@ -230,7 +233,7 @@ def update_stock_item(s_no: int, payload: StockUpdate):
         with get_db() as connection:
             cursor = connection.execute(
                 queries.UPDATE_STOCK,
-                (payload.part_name, payload.part_no, payload.location_name, payload.stock_quantity, payload.price, s_no),
+                (payload.part_name, payload.part_no, payload.location_name, payload.stock_quantity, payload.with_gst_price, payload.with_gst_price, payload.without_gst_price, ((payload.with_gst_price - payload.without_gst_price) / payload.without_gst_price * 100 if payload.without_gst_price else 0), s_no),
             )
             if cursor.rowcount == 0:
                 raise HTTPException(status_code=404, detail="Stock item not found")

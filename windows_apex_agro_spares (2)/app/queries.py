@@ -1,15 +1,15 @@
 """Parameterized SQL statements shared by application layers."""
 
 STOCK_COLUMNS = """
-    s_no, part_name, part_no, stock_quantity, price, part_images,
+    s_no, part_name, part_no, stock_quantity, price, with_gst_price, without_gst_price, price_gst_percent, part_images,
     location_name, location_images, updated_at
 """
 DEALER_COLUMNS = "s_no, name, ph_no, address"
 
 INSERT_STOCK = """
-    INSERT INTO stock_items (part_name, part_no, stock_quantity, price, part_images,
+    INSERT INTO stock_items (part_name, part_no, stock_quantity, price, with_gst_price, without_gst_price, price_gst_percent, part_images,
                              location_name, location_images)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 GET_STOCK_BY_ID = f"SELECT {STOCK_COLUMNS} FROM stock_items WHERE s_no = ?"
 GET_STOCK_BY_PART_NO = f"SELECT {STOCK_COLUMNS} FROM stock_items WHERE part_no = ?"
@@ -32,7 +32,7 @@ COUNT_STOCK_SEARCH = """
 """
 UPDATE_STOCK = """
     UPDATE stock_items
-    SET part_name = ?, part_no = ?, location_name = ?, stock_quantity = ?, price = ?,
+    SET part_name = ?, part_no = ?, location_name = ?, stock_quantity = ?, price = ?, with_gst_price = ?, without_gst_price = ?, price_gst_percent = ?,
         updated_at = CURRENT_TIMESTAMP
     WHERE s_no = ?
 """
@@ -75,6 +75,9 @@ DELETE_DEALER = "DELETE FROM dealers WHERE s_no = ?"
 INSERT_ORDER = "INSERT INTO dealer_orders (dealer_s_no, status, gst_percent) VALUES (?, 'QUEUED', ?)"
 GET_ORDER_BY_ID = "SELECT order_id, order_date, status, gst_percent FROM dealer_orders WHERE order_id = ?"
 GET_ORDER_STATUS = "SELECT order_id, status FROM dealer_orders WHERE order_id = ?"
+GET_ORDER_ITEMS_FOR_CANCEL = "SELECT stock_s_no, quantity FROM dealer_order_items WHERE order_id = ?"
+RESTORE_STOCK = "UPDATE stock_items SET stock_quantity = stock_quantity + ?, updated_at = CURRENT_TIMESTAMP WHERE s_no = ?"
+CANCEL_QUEUED_ORDER = "UPDATE dealer_orders SET status = 'CANCELLED' WHERE order_id = ? AND status = 'QUEUED'"
 COMPLETE_QUEUED_ORDER = "UPDATE dealer_orders SET status = 'COMPLETED' WHERE order_id = ? AND status = 'QUEUED'"
 INSERT_ORDER_ITEM = """
     INSERT INTO dealer_order_items (order_id, stock_s_no, quantity, unit_price)
